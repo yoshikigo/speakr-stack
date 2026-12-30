@@ -14,6 +14,32 @@
                               └─ speakr-url 側車 (127.0.0.1:8897)：yt-dlp、查證、翻譯、Obsidian 匯出
 ```
 
+## AI 流程（AI workflow）
+
+```mermaid
+flowchart TD
+    IN["Recording, file or video link"]:::person --> SP["Speakr"]:::code
+    SP --> ASR["Speech recognition on GPU<br/>Breeze-ASR-25 · Breeze-ASR-26 · Whisper large-v3"]:::local
+    SP --> DI["Speaker diarization on CPU<br/>sherpa-onnx"]:::local
+    ASR --> TR["Transcript with speakers"]:::code
+    DI --> TR
+    TR --> SUM["Ollama writes the summary"]:::local
+    SUM --> N1["Ollama lists the names"]:::local
+    N1 --> SX["SearXNG web search"]:::code
+    SX --> N2{"Ollama compares<br/>names with results"}:::local
+    N2 -- "confidence 0.8 or higher" --> FIX["Summary corrected,<br/>sources attached"]:::code
+    N2 -- "not sure" --> KEEP["Left as is, listed for a person"]:::person
+    FIX --> OB["Obsidian note"]:::person
+    KEEP --> OB
+
+    classDef local fill:#d9f2e3,stroke:#1a7f4b,color:#0b2e1c
+    classDef claude fill:#fde3d3,stroke:#c4562a,color:#4a1d0a
+    classDef person fill:#dbe9ff,stroke:#2f6fdb,color:#0c2450
+    classDef code fill:#eceff3,stroke:#6b7685,color:#1c232c
+```
+
+綠色＝本機模型・藍色＝人・灰色＝程式或資料。人名查證和 Obsidian 匯出是選用功能；也可以改用 WhisperX 做 A/B 比較。
+
 ## 環境需求
 
 - x86_64、NVIDIA GPU + 驅動 + nvidia-container-toolkit（CDI）
